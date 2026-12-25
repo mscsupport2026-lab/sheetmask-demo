@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="description" content="Pseudonymize PII in Excel (.xlsx) & CSV spreadsheets strictly in browser RAM (CSP connect-src none) with formula protection, 0-residue sharedStrings rebuild & 1-click AI reply restoration.">
+<title>SheetMask Local Lite — Free Offline Excel (.xlsx) & CSV PII Masking Demo</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MG Ventures">
+<meta property="og:title" content="SheetMask Local — 100% Offline Excel (.xlsx) & CSV PII Anonymizer & 1-Click Restore (0 Bytes Uploaded)">
+<meta property="og:description" content="Pseudonymize PII in Excel (.xlsx) & CSV spreadsheets strictly in browser RAM (CSP connect-src none) with formula protection, 0-residue sharedStrings rebuild & 1-click AI reply restoration.">
+<meta property="og:url" content="https://mscsupport2026-lab.github.io/sheetmask-demo/">
+<meta property="og:image" content="https://raw.githubusercontent.com/mscsupport2026-lab/sheetmask-demo/main/assets/sheetmask-en-01-live-ui.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #f4f7fb; --card: #ffffff; --ink: #0f172a; --muted: #475569; --line: #d8e1ec;
+    --brand: #1d4ed8; --brand-dark: #1e3a8a; --accent: #0f766e; --warn: #b45309; --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
+  header.hero { background: linear-gradient(135deg, #0b1326 0%, #16325c 55%, #0f4c45 100%); color: #fff; padding: 20px 24px; border-radius: 14px; margin-bottom: 14px; }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .hero h1 { margin: 0; font-size: 1.36rem; letter-spacing: -0.2px; }
+  .pill { display: inline-block; background: #fbbf24; color: #0f172a; font-weight: 800; font-size: 0.78rem; padding: 4px 12px; border-radius: 999px; }
+  .csp-pill { display: inline-block; margin-top: 8px; background: rgba(52, 211, 153, 0.16); border: 1px solid #34d399; color: #d1fae5; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+  .hero p { margin: 4px 0 0; font-size: 0.89rem; color: #e2e8f0; }
+
+  /* Accessible single-row scrollable tablist (Modern Web Guidance) */
+  .tablist { display: flex; gap: 4px; overflow-x: auto; border-bottom: 2px solid var(--line); margin-bottom: 14px; }
+  .tablist [role="tab"] { position: relative; flex: none; border: none; background: transparent; color: var(--muted); padding: 11px 16px; font-size: 0.9rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .tablist [role="tab"]:hover { color: var(--ink); }
+  .tablist [role="tab"][aria-selected="true"] { color: var(--brand); }
+  .tablist [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -2px 0; border-block-end: 3px solid var(--brand); }
+
+  /* No padding/border/margin on [role="tabpanel"] itself (Modern Web Guidance for hidden="until-found") */
+  .panel-inner { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .dropzone { border: 2px dashed #60a5fa; background: #eff6ff; border-radius: 10px; padding: 20px 16px; text-align: center; cursor: pointer; transition: background 0.14s, border-color 0.14s; }
+  .dropzone.dragover { background: #dbeafe; border-color: var(--brand); }
+  .dropzone strong { display: block; color: #1e3a8a; font-size: 0.96rem; }
+  .dropzone span { font-size: 0.82rem; color: var(--muted); }
+  .hidden { display: none !important; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  label.fld { display: block; font-size: 0.81rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  textarea, input[type="text"], input[type="password"], select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; font-family: inherit; background: #fff; color: var(--ink); }
+  textarea { min-height: 115px; resize: vertical; }
+  textarea.short { min-height: 68px; }
+  button.btn { border: 1px solid #cbd5e1; background: #fff; color: var(--ink); padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  button.btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  button.btn.primary:hover { background: var(--brand-dark); }
+  button.btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.btn.danger { color: var(--danger); border-color: #fca5a5; }
+  button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.btn-pro-lock { background: #f8fafc; color: #1e3a8a; border: 1.5px dashed #60a5fa; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  button.btn-pro-lock:hover, button.btn-pro-lock:focus-visible { background: #eff6ff; border-color: #1d4ed8; color: #1d4ed8; }
+  label.file-btn { display: inline-flex; align-items: center; gap: 6px; border: 1.5px dashed var(--brand); color: var(--brand); background: #eff6ff; padding: 7px 13px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+  label.file-btn input { display: none; }
+  label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.83rem; color: var(--muted); font-weight: 600; cursor: pointer; }
+
+  .col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 10px 0 14px; }
+  .col-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #f8fafc; }
+  .col-card.active-mask { border-color: #60a5fa; background: #eff6ff; }
+  .col-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 0.83rem; font-weight: 800; }
+  .col-reason { font-size: 0.72rem; color: #0f766e; font-weight: 700; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+  .kpi { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .kpi .lbl { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 1.32rem; font-weight: 900; color: var(--brand); }
+
+  .status-box { padding: 10px 13px; border-radius: 9px; font-size: 0.84rem; margin: 10px 0; border: 1px solid var(--line); background: #f8fafc; }
+  .status-ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; font-weight: 600; }
+  .status-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; font-weight: 600; }
+  .muted { color: var(--muted); font-size: 0.83rem; }
+
+  /* Responsive sticky table wrapper (Modern Web Guidance) */
+  .table-wrapper { overflow: auto; max-inline-size: 100%; max-block-size: min(420px, 65vh); border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.82rem; background: #fff; }
+  thead { position: sticky; inset-block-start: 0; z-index: 1; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); border-right: 1px solid #eef2f6; text-align: left; vertical-align: top; white-space: nowrap; }
+  th { background: #f1f5f9; color: #334155; font-weight: 700; }
+  td.cell-masked { background: #eff6ff; color: #1e3a8a; font-weight: 700; }
+  td.cell-formula { background: #ecfdf5; color: #065f46; font-weight: 700; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 0.8rem; }
+
+  .post-run-pro-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 10px 0 12px; padding: 11px 14px; border-radius: 10px; background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%); border: 1.5px solid #3b82f6; color: #0f172a; font-size: 0.84rem; }
+  .post-run-pro-bar[hidden] { display: none !important; }
+  .post-run-pro-bar .pr-msg { flex: 1 1 320px; line-height: 1.5; }
+  .post-run-pro-bar .pr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .post-run-pro-bar a.pr-cta { display: inline-block; background: #1d4ed8; color: #fff; text-decoration: none; padding: 7px 13px; border-radius: 7px; font-weight: 700; font-size: 0.82rem; }
+  .post-run-pro-bar button.pr-dismiss { background: transparent; border: 1px solid #cbd5e1; color: #475569; padding: 5px 9px; font-size: 0.78rem; border-radius: 6px; cursor: pointer; }
+
+  dialog.pro-dialog { max-width: min(560px, calc(100vw - 28px)); width: 100%; padding: 0; border: 1.5px solid #93c5fd; border-radius: 14px; box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28); background: #fff; color: #0f172a; }
+  dialog.pro-dialog:modal { overscroll-behavior: contain; }
+  dialog.pro-dialog::backdrop { background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(2px); overflow: hidden; overscroll-behavior: contain; }
+  .pro-dialog-head { background: linear-gradient(135deg, #0b1326 0%, #16325c 100%); color: #fff; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pro-dialog-head h1 { margin: 0; font-size: 1.02rem; }
+  .pro-dialog-body { padding: 16px 20px; font-size: 0.86rem; line-height: 1.6; }
+  .pro-dialog-stat { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 8px; padding: 9px 12px; margin: 0 0 10px; font-size: 0.83rem; font-weight: 700; }
+  .pro-dialog-sample { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.75rem; overflow-x: auto; white-space: pre; margin: 10px 0 12px; }
+  .pro-dialog-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px 16px; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+  .pro-dialog-actions a.dlg-cta { display: inline-block; background: #1d4ed8; color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; }
+
+  .disclaimer { margin-top: 16px; background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 0.79rem; color: var(--muted); }
+  .spec-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
+  .spec-header h2 { margin: 0; font-size: 1.12rem; }
+
+  /* === A4 Print Optimization (print-csv-qa strict compliant) === */
+  @page { size: A4 portrait; margin: 11mm; }
+  @media print {
+    html, body { background: #fff !important; color: #000 !important; font-size: 9.2pt !important; margin: 0 !important; padding: 0 !important; }
+    .wrap { max-width: 100% !important; padding: 0 !important; }
+    .no-print, .tablist, .post-run-pro-bar, dialog.pro-dialog, .btn-pro-lock, header.hero, button, label.file-btn { display: none !important; }
+    [role="tabpanel"] { display: none !important; }
+    #panel-spec { display: block !important; content-visibility: visible !important; }
+    .panel-inner { border: none !important; padding: 0 !important; break-inside: auto !important; }
+    .table-wrapper { overflow: visible !important; max-block-size: none !important; border: none !important; }
+    table { width: 100% !important; border-collapse: collapse !important; font-size: 8.6pt !important; }
+    th, td { border: 1px solid #475569 !important; padding: 5px 7px !important; white-space: normal !important; overflow-wrap: anywhere !important; word-break: break-word !important; }
+    tr, .disclaimer { break-inside: avoid !important; }
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar no-print" style="background:#0f172a;color:#f8fafc;padding:9px 16px;font-size:13px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;border-bottom:2px solid #38bdf8;"><span>🔒 <strong>SheetMask Local Free Live Demo</strong> (0 Bytes Uploaded · No Signup)</span><a href="https://mscassist.gumroad.com/l/sheetmask" target="_blank" rel="noopener noreferrer" style="background:#34d399;color:#052e16;font-weight:800;padding:5px 12px;border-radius:6px;text-decoration:none;">Get Pro / Team Packs on Gumroad →</a><a href="https://mscsupport2026-lab.github.io/?lang=en" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;font-weight:700;">MG Ventures Offline Tools Hub →</a></div>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <h1>SheetMask Local Lite (Free)</h1>
+      <span class="pill">FREE LITE · First 50 Rows / 1st Sheet</span>
+    </div>
+    <p>Mask PII in Excel (.xlsx) & CSV spreadsheets 100% locally with formula preservation, zero sharedStrings residue, 1-click AI reply restoration & IT Audit Log.</p>
+    <div class="csp-pill">🔒 CSP connect-src 'none' · 0 Bytes Uploaded · Works in Airplane Mode</div>
+  </header>
+
+  <div id="postRunProBar" class="post-run-pro-bar no-print" role="status" aria-live="polite" hidden>
+    <div id="postRunProMsg" class="pr-msg"></div>
+    <div class="pr-actions">
+      <button id="btnPostRunPreview" type="button" class="btn-pro-lock" data-pro-feature="overview">🔒 Preview Pro Features</button>
+      <a class="pr-cta" href="https://mscassist.gumroad.com/l/sheetmask" target="_blank" rel="noopener noreferrer">View MG Ventures Store →</a>
+      <button id="btnDismissProBar" type="button" class="pr-dismiss" aria-label="Dismiss">×</button>
+    </div>
+  </div>
+
+  <div class="tablist" role="tablist" aria-label="SheetMask Workspace Modes">
+    <button type="button" role="tab" id="tab-mask" data-panel="panel-mask" aria-selected="true" tabindex="0">1. Mask Excel / CSV</button><button type="button" role="tab" id="tab-restore" data-panel="panel-restore" aria-selected="false" tabindex="-1">2. 1-Click Restore & Map</button><button type="button" role="tab" id="tab-audit" data-panel="panel-audit" aria-selected="false" tabindex="-1">3. Leak Scan & Audit CSV</button><button type="button" role="tab" id="tab-spec" data-panel="panel-spec" aria-selected="false" tabindex="-1">4. IT Security Spec (A4)</button>
+  </div>
+
+  <!-- TAB 1: Mask Excel / CSV -->
+  <div id="panel-mask" role="tabpanel" aria-labelledby="tab-mask">
+    <div class="panel-inner">
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <strong>Drop Excel (.xlsx) or CSV / TSV here (or click to browse)</strong>
+        <span>Free Lite processes up to 50 rows on Sheet 1 (.xlsx & CSV supported locally)</span>
+        <input id="fileInput" type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" class="hidden">
+      </div>
+      <div class="toolbar">
+        <button id="btnSampleXlsx" type="button" class="btn primary">Load Sample Excel (.xlsx)</button>
+        <button id="btnSampleCsv" type="button" class="btn">Load Sample CSV</button>
+        <button id="btnClear" type="button" class="btn danger">Clear</button>
+        <span id="fileInfo" class="muted" style="margin-left:auto;">-</span>
+      </div>
+
+      <div class="grid2" style="margin-top:8px;">
+        <div>
+          <label class="fld" for="sheetSelect">Active Sheet</label>
+          <select id="sheetSelect"></select>
+          <div class="toolbar" style="margin:8px 0 0;">
+            <label class="chk"><input id="chkHeader" type="checkbox" checked> First row is header</label>
+            <label class="chk"><input id="chkOwasp" type="checkbox" checked> OWASP CSV formula guard (=+-@)</label>
+          </div>
+        </div>
+        <div>
+          <label class="fld" for="hashSalt">Hash Salt (for HASH mode)</label>
+          <input id="hashSalt" type="text" value="mg-local-salt-2026">
+          <label class="fld" for="customTerms" style="margin-top:8px;">Custom Dictionary for Inline Scan (1 per line, optional Category:Term)</label>
+          <textarea id="customTerms" class="short"></textarea>
+        </div>
+      </div>
+
+      <h3 style="margin:14px 0 4px; font-size:0.95rem;">Column Masking Rules (Auto-Inferred — Click Any Column to Customize)</h3>
+      <div id="colPoliciesGrid" class="col-grid"></div>
+
+      <div class="toolbar">
+        <button id="btnRunMask" type="button" class="btn primary" disabled>Apply Masking Locally →</button>
+        <button id="btnExportCsv" type="button" class="btn accent" disabled>Download Masked CSV (UTF-8 BOM)</button>
+        <button id="btnExportXlsx" type="button" class="btn-pro-lock" data-pro-feature="xlsx">🔒 Export Formula-Safe .xlsx (Pro Preview)</button>
+      </div>
+
+      <div id="maskStatus" class="status-box" hidden></div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Processed Rows</div><div class="val" id="kpiRows">0</div></div>
+        <div class="kpi"><div class="lbl">Masked Cells</div><div class="val" id="kpiMasked">0</div></div>
+        <div class="kpi"><div class="lbl">Protected Formulas</div><div class="val" id="kpiFormulas">0</div></div>
+        <div class="kpi"><div class="lbl">Unique Tokens</div><div class="val" id="kpiTokens">0</div></div>
+      </div>
+
+      <h3 style="margin:12px 0 4px; font-size:0.92rem;">Masked Table Preview (First 40 Rows)</h3>
+      <div class="table-wrapper" role="region" tabindex="0" aria-label="Masked Table Preview (First 40 Rows)">
+        <table>
+          <thead id="previewThead"></thead>
+          <tbody id="previewTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 1-Click Restore & Mapping Table -->
+  <div id="panel-restore" role="tabpanel" aria-labelledby="tab-restore" hidden="until-found">
+    <div class="panel-inner">
+      <h2 style="margin:0 0 10px; font-size:1.03rem;">1-Click Re-Hydration (Restore [PERSON_1] / [COMPANY_1] Tokens Locally)</h2>
+      <div class="grid2">
+        <div>
+          <label class="fld" for="restoreInput">Paste AI Summary, Analysis Reply, or Returned CSV Containing Tokens</label>
+          <textarea id="restoreInput"></textarea>
+        </div>
+        <div>
+          <label class="fld" for="restoreOutput">Restored Output (100% Local Memory Only)</label>
+          <textarea id="restoreOutput" readonly></textarea>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="btnRunRestore" type="button" class="btn primary">Restore Real Values Locally ←</button>
+        <input id="mapPassphrase" type="password" placeholder="AES-256-GCM passphrase (optional)" style="max-width:290px;">
+        <button id="btnExportMap" type="button" class="btn-pro-lock" data-pro-feature="encMap">🔒 Export Encrypted Map (Pro)</button>
+        <label class="file-btn">Import Saved Map (JSON)<input id="importMapFile" type="file" accept=".json"></label>
+      </div>
+      <div id="restoreStatus" class="status-box" hidden></div>
+      <h3 style="margin:14px 0 4px; font-size:0.92rem;">Local Token Mapping Table (Never Uploaded)</h3>
+      <div class="table-wrapper" role="region" tabindex="0" aria-label="Local Token Mapping Table (Never Uploaded)">
+        <table>
+          <thead><tr><th style="width:24%;">Token</th><th style="width:20%;">Category</th><th>Original Value (Local RAM Only)</th></tr></thead>
+          <tbody id="mapTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Leak Rescan & Body-Free Audit Log CSV -->
+  <div id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden="until-found">
+    <div class="panel-inner">
+      <h2 style="margin:0 0 6px; font-size:1.03rem;">Pre-Export Leak Rescan & Body-Free Audit Log CSV</h2>
+      <p class="muted" style="margin:0 0 10px;">Audit Log records only timestamp, file/sheet name, masked cell count, protected formula count, and verification code — zero raw PII.</p>
+      <div class="toolbar">
+        <button id="btnRescan" type="button" class="btn primary">Re-Scan Masked Sheet for Leftover PII</button>
+        <button id="btnExportAuditCsv" type="button" class="btn-pro-lock" data-pro-feature="auditCsv">🔒 Audit Log CSV Export (Pro)</button>
+      </div>
+      <div id="auditLeakBox" class="status-box" hidden></div>
+      <div id="auditStatus" class="status-box" hidden></div>
+      <div class="table-wrapper" role="region" tabindex="0" aria-label="Audit Log">
+        <table>
+          <thead><tr><th>ID</th><th>Timestamp</th><th>File</th><th>Sheet</th><th>Rows / Masked</th><th>Protected Formulas</th><th>Verification</th></tr></thead>
+          <tbody id="auditTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: IT Security Specification Sheet (A4 Printable) -->
+  <div id="panel-spec" role="tabpanel" aria-labelledby="tab-spec" hidden="until-found">
+    <div class="panel-inner">
+      <div class="toolbar no-print" style="margin-top:0;">
+        <button id="btnPrintSpec" type="button" class="btn primary">Print / Save as A4 PDF (IT Approval Sheet)</button>
+      </div>
+      <div class="spec-header">
+        <h2>IT & InfoSec Specification Sheet — SheetMask Local (Single-File Offline HTML)</h2>
+        <span class="muted">MG Ventures · MG8-E1 v1.0</span>
+      </div>
+      <div class="table-wrapper" role="region" tabindex="0" aria-label="IT Security Spec">
+        <table>
+        <thead><tr><th style="width:27%;">Security Control</th><th>Technical Implementation &amp; Verification</th></tr></thead>
+        <tbody>
+          <tr><th>Zero-Network Isolation</th><td>Strict <code>Content-Security-Policy: default-src 'none'; connect-src 'none'; form-action 'none';</code> blocks all outbound HTTP, fetch, XHR, WebSocket, and CDN calls. Zero external libraries.</td></tr>
+          <tr><th>Pure-JS .xlsx Engine</th><td>Native browser <code>DecompressionStream</code> / <code>CompressionStream</code> + IEEE CRC32 PKZIP engine parses &amp; rebuilds <code>.xlsx</code> strictly inside local RAM—even in Airplane Mode.</td></tr>
+          <tr><th>Zero SharedStrings Residue</th><td>Rebuilds <code>xl/sharedStrings.xml</code> exclusively from surviving/masked strings and clears <code>docProps/core.xml</code> author metadata, then executes an in-browser binary verification pass to confirm 0 leaked originals.</td></tr>
+          <tr><th>Formula Cell Protection</th><td>Detects <code>&lt;f&gt;</code> formula elements in worksheet XML and protects formulas automatically while anonymizing raw value cells.</td></tr>
+          <tr><th>Audit &amp; Re-Hydration</th><td>Supports PBKDF2 + AES-256-GCM encrypted local mapping files and exports body-free OWASP-safe UTF-8 BOM Audit Log CSVs.</td></tr>
+          <tr><th>Commercial Licensing</th><td>Individual Pro ($29 Early-Bird / Reg. $49) · Team 5-Seat ($149) · Organization Unlimited ($279) — perpetual one-time license, $0/month.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="disclaimer">
+        <strong>Zero-Network Architecture & Important Disclaimer</strong><br>
+        1. <strong>Zero-Network Technical Guarantee</strong>: Enforced by strict <code>Content-Security-Policy: default-src 'none'; connect-src 'none';</code>. Verify 0 requests / 0 bytes in browser DevTools Network tab (works in Airplane Mode).<br>2. <strong>Excel .xlsx Zero-Residue Guarantee</strong>: Masked .xlsx exports rebuild <code>xl/sharedStrings.xml</code> from scratch and scrub <code>docProps/core.xml</code> author tags so masked raw values do not linger inside the ZIP XML while preserving formula cells.<br>3. <strong>Detection Aid Only</strong>: Automated column inference and regex leak scans assist review but cannot guarantee 100% legal anonymization or catch every context-dependent identifier. Final human visual review before sharing remains the user's responsibility.
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer no-print">
+    <strong>Zero-Network Architecture & Important Disclaimer</strong><br>
+    1. <strong>Zero-Network Technical Guarantee</strong>: Enforced by strict <code>Content-Security-Policy: default-src 'none'; connect-src 'none';</code>. Verify 0 requests / 0 bytes in browser DevTools Network tab (works in Airplane Mode).<br>2. <strong>Excel .xlsx Zero-Residue Guarantee</strong>: Masked .xlsx exports rebuild <code>xl/sharedStrings.xml</code> from scratch and scrub <code>docProps/core.xml</code> author tags so masked raw values do not linger inside the ZIP XML while preserving formula cells.<br>3. <strong>Detection Aid Only</strong>: Automated column inference and regex leak scans assist review but cannot guarantee 100% legal anonymization or catch every context-dependent identifier. Final human visual review before sharing remains the user's responsibility.
+  </div>
+
+  <dialog id="proPreviewDialog" class="pro-dialog no-print" closedby="any" aria-labelledby="proDialogTitle">
+    <div class="pro-dialog-head">
+      <h1 id="proDialogTitle">SheetMask Local Pro — Feature Preview</h1>
+      <button id="btnCloseProX" type="button" aria-label="Close" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.35);padding:4px 10px;border-radius:6px;font-weight:700;">✕</button>
+    </div>
+    <div class="pro-dialog-body">
+      <div id="proDialogStat" class="pro-dialog-stat"></div>
+      <p id="proDialogDesc" style="margin:0 0 8px;"></p>
+      <pre id="proDialogSample" class="pro-dialog-sample"></pre>
+      <p id="proDialogHint" style="margin:0; font-size:0.8rem; color:#475569;"></p>
+    </div>
+    <div class="pro-dialog-actions">
+      <a class="dlg-cta" href="https://mscassist.gumroad.com/l/sheetmask" target="_blank" rel="noopener noreferrer">View MG Ventures Store →</a>
+      <form method="dialog" style="margin:0;">
+        <button id="btnCloseProDlg" type="submit" value="close" autofocus>Continue Free Demo</button>
+      </form>
+    </div>
+  </dialog>
+  <footer class="demo-footer no-print" style="margin-top:16px;padding:12px 14px;text-align:center;font-size:0.82rem;color:#475569;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;"><a href="https://github.com/mscsupport2026-lab/sheetmask-demo" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:700;text-decoration:none;">GitHub Repo</a><span>·</span><a href="https://mscassist.gumroad.com/l/sheetmask" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:700;text-decoration:none;">Gumroad Store (Pro / Team Packs)</a><span>·</span><a href="https://mscsupport2026-lab.github.io/?lang=en" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:700;text-decoration:none;">MG Ventures Offline Tools Hub</a></footer>
+</div>
+
+<script>
+(function() {
+/**
+ * MG8-E1 表データ匿名化ローカル / SheetMask Local — Zero-Dependency Pure JS Core Engine
+ *
+ * Features:
+ * 1) Pure-JS PKZIP Reader & Writer (CRC32 + Web Standard DeflateStream / Stored fallback)
+ * 2) Multi-sheet Excel (.xlsx) parser & style/formula-preserving, zero-PII-residue .xlsx rebuilder
+ * 3) Auto-encoding CSV/TSV parser (UTF-8 BOM / UTF-8 / Shift-JIS) + OWASP-safe CSV exporter
+ * 4) Column-level 6-mode masking (KEEP, TOKENIZE, REDACT, PARTIAL, HASH, GENERALIZE) + Inline PII scan
+ * 5) Deterministic 1-click Re-Hydration + Leak Rescan + Body-free Audit Log CSV + Built-in Sample .xlsx
+ */
+
+const SHEETMASK_VERSION = "1.0.0";
+
+// ============================================================================
+// 1. CRC32 & Pure-JS PKZIP Reader / Writer (Zero External Libraries)
+// ============================================================================
+const CRC32_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+async function streamTransformBytes(inputBytes, StreamCtor, format) {
+  const st = new StreamCtor(format);
+  const writer = st.writable.getWriter();
+  writer.write(inputBytes);
+  writer.close();
+  const chunks = [];
+  const reader = st.readable.getReader();
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.length;
+  }
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.length;
+  }
+  return out;
+}
+
+async function inflateRaw(bytes) {
+  return streamTransformBytes(bytes, DecompressionStream, "deflate-raw");
+}
+
+async function deflateRaw(bytes) {
+  if (typeof CompressionStream === "undefined") return null;
+  try {
+    return await streamTransformBytes(bytes, CompressionStream, "deflate-raw");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Parse all entries from a PKZIP archive into a Map<entryName, Uint8Array>
+ */
+async function readZipArchive(zipInput) {
+  const bytes = zipInput instanceof Uint8Array ? zipInput : new Uint8Array(zipInput);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  let eocdOffset = -1;
+  const minPos = Math.max(0, bytes.length - 65557);
+  for (let i = bytes.length - 22; i >= minPos; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset < 0) {
+    throw new Error("Invalid ZIP / .xlsx file (EOCD signature not found).");
+  }
+
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  const cdOffset = view.getUint32(eocdOffset + 16, true);
+  const dec = new TextDecoder("utf-8");
+  const entries = new Map();
+
+  let pos = cdOffset;
+  for (let idx = 0; idx < totalEntries; idx++) {
+    if (pos + 46 > bytes.length || view.getUint32(pos, true) !== 0x02014b50) break;
+    const method = view.getUint16(pos + 10, true);
+    const compSize = view.getUint32(pos + 20, true);
+    const nameLen = view.getUint16(pos + 28, true);
+    const extraLen = view.getUint16(pos + 30, true);
+    const commentLen = view.getUint16(pos + 32, true);
+    const localOff = view.getUint32(pos + 42, true);
+    const name = dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+    pos += 46 + nameLen + extraLen + commentLen;
+
+    if (name.endsWith("/")) continue;
+    if (view.getUint32(localOff, true) !== 0x04034b50) {
+      throw new Error(`Corrupted ZIP local header for ${name}`);
+    }
+    const lNameLen = view.getUint16(localOff + 26, true);
+    const lExtraLen = view.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+    if (method === 0) {
+      entries.set(name, rawSlice.slice());
+    } else if (method === 8) {
+      entries.set(name, await inflateRaw(rawSlice));
+    } else {
+      throw new Error(`Unsupported ZIP compression method (${method}) for ${name}`);
+    }
+  }
+  return entries;
+}
+
+/**
+ * Build a valid standard PKZIP archive from Map<entryName, Uint8Array>
+ */
+async function writeZipArchive(entriesMap, { compress = true } = {}) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const cdParts = [];
+  let offset = 0;
+  let count = 0;
+
+  for (const [name, dataIn] of entriesMap.entries()) {
+    const rawBytes = dataIn instanceof Uint8Array ? dataIn : enc.encode(String(dataIn));
+    const nameBytes = enc.encode(name);
+    const crc = crc32(rawBytes);
+
+    let method = 0;
+    let payload = rawBytes;
+    if (compress && rawBytes.length > 64) {
+      const deflated = await deflateRaw(rawBytes);
+      if (deflated && deflated.length < rawBytes.length) {
+        method = 8;
+        payload = deflated;
+      }
+    }
+
+    const lfh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lfh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true); // version needed 2.0
+    lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+    lv.setUint16(8, method, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0x5821, true); // valid DOS date
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, payload.length, true);
+    lv.setUint32(22, rawBytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lfh.set(nameBytes, 30);
+
+    const cdh = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cdh.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, method, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0x5821, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, payload.length, true);
+    cv.setUint32(24, rawBytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cdh.set(nameBytes, 46);
+
+    localParts.push(lfh, payload);
+    cdParts.push(cdh);
+    offset += lfh.length + payload.length;
+    count++;
+  }
+
+  let cdSize = 0;
+  for (const p of cdParts) cdSize += p.length;
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, count, true);
+  ev.setUint16(10, count, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  const totalLen = offset + cdSize + 22;
+  const out = new Uint8Array(totalLen);
+  let ptr = 0;
+  for (const p of localParts) {
+    out.set(p, ptr);
+    ptr += p.length;
+  }
+  for (const p of cdParts) {
+    out.set(p, ptr);
+    ptr += p.length;
+  }
+  out.set(eocd, ptr);
+  return out;
+}
+
+// ============================================================================
+// 2. XML Helpers & Excel (.xlsx) Multi-Sheet Parser / Formula-Safe Rebuilder
+// ============================================================================
+function decodeXml(str) {
+  return String(str || "")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+function encodeXml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function colLettersToIndex(letters) {
+  let idx = 0;
+  const s = String(letters || "").toUpperCase();
+  for (let i = 0; i < s.length; i++) {
+    idx = idx * 26 + (s.charCodeAt(i) - 64);
+  }
+  return idx - 1;
+}
+
+function indexToColLetters(index) {
+  let n = index + 1;
+  let out = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    out = String.fromCharCode(65 + rem) + out;
+    n = Math.floor((n - 1) / 26);
+  }
+  return out;
+}
+
+function parseSharedStrings(xmlText) {
+  const list = [];
+  const siRe = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+  let m;
+  while ((m = siRe.exec(xmlText)) !== null) {
+    let val = "";
+    const tRe = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+    let tm;
+    while ((tm = tRe.exec(m[1])) !== null) {
+      val += decodeXml(tm[1]);
+    }
+    list.push(val);
+  }
+  return list;
+}
+
+function parseAttr(tagAttrs, attrName) {
+  const re = new RegExp(`(?:^|\\s)${attrName}="([^"]*)"`);
+  const m = re.exec(tagAttrs);
+  return m ? decodeXml(m[1]) : "";
+}
+
+/**
+ * Parse a worksheet XML into dense 2D cell grid + formula cell metadata map
+ */
+function parseWorksheetXml(xmlText, sharedStrings) {
+  const rowMap = new Map(); // rowNum(1-based) -> Map<colIdx, cellObj>
+  let maxRow = 0;
+  let maxCol = 0;
+  let formulaCount = 0;
+
+  const rowRe = /<row\b([^>]*)>([\s\S]*?)<\/row>/g;
+  let rm;
+  let autoRow = 0;
+  while ((rm = rowRe.exec(xmlText)) !== null) {
+    autoRow++;
+    const rAttr = parseAttr(rm[1], "r");
+    const rowNum = rAttr ? Number(rAttr) : autoRow;
+    if (rowNum > maxRow) maxRow = rowNum;
+
+    let cols = rowMap.get(rowNum);
+    if (!cols) {
+      cols = new Map();
+      rowMap.set(rowNum, cols);
+    }
+
+    const cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    let cm;
+    let autoCol = -1;
+    while ((cm = cellRe.exec(rm[2])) !== null) {
+      const attrs = cm[1] || "";
+      const body = cm[2] || "";
+      const ref = parseAttr(attrs, "r");
+      let colIdx;
+      if (ref) {
+        const lm = /^([A-Za-z]+)(\d+)$/.exec(ref);
+        colIdx = lm ? colLettersToIndex(lm[1]) : ++autoCol;
+      } else {
+        colIdx = ++autoCol;
+      }
+      autoCol = colIdx;
+      if (colIdx > maxCol) maxCol = colIdx;
+
+      const tAttr = parseAttr(attrs, "t");
+      const sAttr = parseAttr(attrs, "s");
+      const hasFormula = /<f(?:\s[^>]*)?(?:\/>|>[\s\S]*?<\/f>)/.test(body);
+      if (hasFormula) formulaCount++;
+
+      let value = "";
+      if (tAttr === "s") {
+        const vm = /<v>([\s\S]*?)<\/v>/.exec(body);
+        const idx = vm ? Number(vm[1]) : -1;
+        value = idx >= 0 && idx < sharedStrings.length ? sharedStrings[idx] : "";
+      } else if (tAttr === "inlineStr") {
+        const tRe = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+        let tm;
+        while ((tm = tRe.exec(body)) !== null) value += decodeXml(tm[1]);
+      } else {
+        const vm = /<v>([\s\S]*?)<\/v>/.exec(body);
+        value = vm ? decodeXml(vm[1]) : "";
+      }
+
+      cols.set(colIdx, {
+        ref: ref || `${indexToColLetters(colIdx)}${rowNum}`,
+        rowNum,
+        colIdx,
+        t: tAttr,
+        s: sAttr,
+        hasFormula,
+        value,
+      });
+    }
+  }
+
+  const rows = [];
+  const formulaRefs = new Set();
+  const rowNumbers = [...rowMap.keys()].sort((a, b) => a - b);
+  for (const rNum of rowNumbers) {
+    const cols = rowMap.get(rNum);
+    const arr = new Array(maxCol + 1).fill("");
+    for (const [cIdx, cell] of cols.entries()) {
+      arr[cIdx] = cell.value;
+      if (cell.hasFormula) formulaRefs.add(`${rNum}:${cIdx}`);
+    }
+    rows.push({ rowNum: rNum, values: arr });
+  }
+
+  return { rows, maxCol: maxCol + 1, formulaRefs, formulaCount };
+}
+
+/**
+ * Parse an entire .xlsx binary into workbook metadata + all sheets + original zip entries
+ */
+async function parseXlsxWorkbook(xlsxBytes) {
+  const entries = await readZipArchive(xlsxBytes);
+  const dec = new TextDecoder("utf-8");
+
+  const wbBytes = entries.get("xl/workbook.xml");
+  if (!wbBytes) throw new Error("Missing xl/workbook.xml (not a valid .xlsx file).");
+  const wbXml = dec.decode(wbBytes);
+
+  const relsBytes = entries.get("xl/_rels/workbook.xml.rels");
+  const relsXml = relsBytes ? dec.decode(relsBytes) : "";
+  const relMap = new Map();
+  const relRe = /<Relationship\b([^>]+)\/?>/g;
+  let relm;
+  while ((relm = relRe.exec(relsXml)) !== null) {
+    const id = parseAttr(relm[1], "Id");
+    let target = parseAttr(relm[1], "Target").replace(/^\/+/, "");
+    if (!target.startsWith("xl/")) target = "xl/" + target.replace(/^\.\//, "");
+    if (id) relMap.set(id, target);
+  }
+
+  const ssBytes = entries.get("xl/sharedStrings.xml");
+  const sharedStrings = ssBytes ? parseSharedStrings(dec.decode(ssBytes)) : [];
+
+  const sheets = [];
+  const shRe = /<sheet\b([^>]+)\/?>/g;
+  let sm;
+  let shIdx = 0;
+  while ((sm = shRe.exec(wbXml)) !== null) {
+    shIdx++;
+    const name = parseAttr(sm[1], "name") || `Sheet${shIdx}`;
+    const rid = parseAttr(sm[1], "r:id");
+    const targetPath = relMap.get(rid) || `xl/worksheets/sheet${shIdx}.xml`;
+    const shBytes = entries.get(targetPath);
+    if (!shBytes) continue;
+    const shXml = dec.decode(shBytes);
+    const parsed = parseWorksheetXml(shXml, sharedStrings);
+    sheets.push({
+      index: sheets.length,
+      name,
+      path: targetPath,
+      rows: parsed.rows,
+      colCount: parsed.maxCol,
+      formulaRefs: parsed.formulaRefs,
+      formulaCount: parsed.formulaCount,
+    });
+  }
+
+  if (sheets.length === 0) throw new Error("No readable worksheets found in .xlsx file.");
+  return { kind: "xlsx", entries, sheets };
+}
+
+/**
+ * Rebuild a valid, style/formula-preserving .xlsx with ZERO raw masked PII left in sharedStrings.xml or docProps!
+ * maskedSheetsMap: Map<sheetPath, Map<"rowNum:colIdx", newStringValue>>
+ */
+async function rebuildMaskedXlsx(workbook, maskedSheetsMap) {
+  const dec = new TextDecoder("utf-8");
+  const enc = new TextEncoder();
+  const newEntries = new Map(workbook.entries);
+
+  // Read original sharedStrings so unmasked cells on untouched sheets can be cleanly re-indexed
+  const origSsBytes = workbook.entries.get("xl/sharedStrings.xml");
+  const origSs = origSsBytes ? parseSharedStrings(dec.decode(origSsBytes)) : [];
+
+  // Build fresh deduplicated sharedStrings table ONLY from surviving/masked strings
+  const newSsList = [];
+  const newSsIndex = new Map();
+  const internString = (str) => {
+    const s = String(str);
+    if (newSsIndex.has(s)) return newSsIndex.get(s);
+    const idx = newSsList.length;
+    newSsList.push(s);
+    newSsIndex.set(s, idx);
+    return idx;
+  };
+
+  for (const sheet of workbook.sheets) {
+    const origBytes = workbook.entries.get(sheet.path);
+    if (!origBytes) continue;
+    const xml = dec.decode(origBytes);
+    const cellOverrides = maskedSheetsMap.get(sheet.path) || new Map();
+
+    let autoRow = 0;
+    const rewritten = xml.replace(/<row\b([^>]*)>([\s\S]*?)<\/row>/g, (rowFull, rowAttrs, rowBody) => {
+      autoRow++;
+      const rAttr = parseAttr(rowAttrs, "r");
+      const rowNum = rAttr ? Number(rAttr) : autoRow;
+      let autoCol = -1;
+
+      const newRowBody = rowBody.replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, (cFull, cAttrs, cBody = "") => {
+        const ref = parseAttr(cAttrs, "r");
+        let colIdx;
+        if (ref) {
+          const lm = /^([A-Za-z]+)(\d+)$/.exec(ref);
+          colIdx = lm ? colLettersToIndex(lm[1]) : ++autoCol;
+        } else {
+          colIdx = ++autoCol;
+        }
+        autoCol = colIdx;
+
+        // NEVER alter formula cells (<f>)
+        const hasFormula = /<f(?:\s[^>]*)?(?:\/>|>[\s\S]*?<\/f>)/.test(cBody);
+        if (hasFormula) return cFull;
+
+        const key = `${rowNum}:${colIdx}`;
+        const tAttr = parseAttr(cAttrs, "t");
+        const sAttr = parseAttr(cAttrs, "s");
+        const refAttr = ref || `${indexToColLetters(colIdx)}${rowNum}`;
+        const stylePart = sAttr ? ` s="${encodeXml(sAttr)}"` : "";
+
+        if (cellOverrides.has(key)) {
+          const newVal = String(cellOverrides.get(key));
+          const ssIdx = internString(newVal);
+          return `<c r="${refAttr}"${stylePart} t="s"><v>${ssIdx}</v></c>`;
+        }
+
+        // Preserve unmasked cell — re-index if it used sharedStrings so old sharedStrings can be safely discarded
+        if (tAttr === "s") {
+          const vm = /<v>([\s\S]*?)<\/v>/.exec(cBody);
+          const oldIdx = vm ? Number(vm[1]) : -1;
+          const origStr = oldIdx >= 0 && oldIdx < origSs.length ? origSs[oldIdx] : "";
+          const newIdx = internString(origStr);
+          return `<c r="${refAttr}"${stylePart} t="s"><v>${newIdx}</v></c>`;
+        }
+
+        return cFull;
+      });
+
+      return `<row${rowAttrs}>${newRowBody}</row>`;
+    });
+
+    newEntries.set(sheet.path, enc.encode(rewritten));
+  }
+
+  // Always write clean rebuilt xl/sharedStrings.xml if present OR if any strings were interned
+  if (newSsList.length > 0 || newEntries.has("xl/sharedStrings.xml")) {
+    const ssXml =
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${newSsList.length}" uniqueCount="${newSsList.length}">` +
+      newSsList.map((s) => `<si><t xml:space="preserve">${encodeXml(s)}</t></si>`).join("") +
+      `</sst>`;
+    newEntries.set("xl/sharedStrings.xml", enc.encode(ssXml));
+
+    // Ensure [Content_Types].xml declares sharedStrings if newly introduced
+    const ctBytes = newEntries.get("[Content_Types].xml");
+    if (ctBytes) {
+      let ctXml = dec.decode(ctBytes);
+      if (!ctXml.includes("/xl/sharedStrings.xml")) {
+        ctXml = ctXml.replace(
+          "</Types>",
+          `<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>`
+        );
+        newEntries.set("[Content_Types].xml", enc.encode(ctXml));
+      }
+    }
+    const relsBytes = newEntries.get("xl/_rels/workbook.xml.rels");
+    if (relsBytes) {
+      let rXml = dec.decode(relsBytes);
+      if (!rXml.includes("sharedStrings.xml")) {
+        rXml = rXml.replace(
+          "</Relationships>",
+          `<Relationship Id="rIdSheetMaskSS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>`
+        );
+        newEntries.set("xl/_rels/workbook.xml.rels", enc.encode(rXml));
+      }
+    }
+  }
+
+  // Scrub author / lastModifiedBy metadata from docProps/core.xml to prevent username leaks
+  if (newEntries.has("docProps/core.xml")) {
+    let coreXml = dec.decode(newEntries.get("docProps/core.xml"));
+    coreXml = coreXml
+      .replace(/<dc:creator>[\s\S]*?<\/dc:creator>/g, "<dc:creator></dc:creator>")
+      .replace(/<cp:lastModifiedBy>[\s\S]*?<\/cp:lastModifiedBy>/g, "<cp:lastModifiedBy></cp:lastModifiedBy>");
+    newEntries.set("docProps/core.xml", enc.encode(coreXml));
+  }
+
+  return await writeZipArchive(newEntries, { compress: true });
+}
+
+/**
+ * Binary Proof: Verify that none of the masked original PII values remain in ANY XML entry inside an output .xlsx
+ */
+async function verifyXlsxZeroLeakedValues(xlsxBytes, sensitiveOriginals) {
+  const entries = await readZipArchive(xlsxBytes);
+  const dec = new TextDecoder("utf-8");
+  const leaked = [];
+  const targets = [...new Set(sensitiveOriginals.map((s) => String(s || "").trim()).filter((s) => s.length >= 3))];
+
+  for (const [name, buf] of entries.entries()) {
+    if (!name.endsWith(".xml") && !name.endsWith(".rels")) continue;
+    const text = dec.decode(buf);
+    for (const val of targets) {
+      if (text.includes(val) || text.includes(encodeXml(val))) {
+        leaked.push({ entry: name, value: val });
+      }
+    }
+  }
+  return { ok: leaked.length === 0, leakedCount: leaked.length, leaked };
+}
+
+// ============================================================================
+// 3. CSV / TSV Auto-Encoding Decoder, Parser & OWASP-Safe Exporter
+// ============================================================================
+function decodeCsvBytes(input) {
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    return { text: new TextDecoder("utf-8").decode(bytes.subarray(3)), encoding: "utf-8-bom" };
+  }
+  try {
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), encoding: "utf-8" };
+  } catch {
+    return { text: new TextDecoder("shift_jis").decode(bytes), encoding: "shift_jis" };
+  }
+}
+
+function parseCsvMatrix(text, delimiter = null) {
+  const src = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  if (!delimiter) {
+    const firstLine = src.split("\n")[0] || "";
+    const tabs = (firstLine.match(/\t/g) || []).length;
+    const commas = (firstLine.match(/,/g) || []).length;
+    delimiter = tabs > commas ? "\t" : ",";
+  }
+
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === delimiter) {
+        row.push(field);
+        field = "";
+      } else if (ch === "\n") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+      } else {
+        field += ch;
+      }
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  // Drop trailing blank lines
+  while (rows.length > 0 && rows[rows.length - 1].every((c) => c === "")) {
+    rows.pop();
+  }
+  const colCount = rows.reduce((m, r) => Math.max(m, r.length), 0);
+  const normalized = rows.map((r, idx) => {
+    const arr = r.slice();
+    while (arr.length < colCount) arr.push("");
+    return { rowNum: idx + 1, values: arr };
+  });
+  return {
+    kind: "csv",
+    delimiter,
+    sheets: [
+      {
+        index: 0,
+        name: "CSV",
+        path: "csv",
+        rows: normalized,
+        colCount,
+        formulaRefs: new Set(),
+        formulaCount: 0,
+      },
+    ],
+  };
+}
+
+function sanitizeCsvCellOwasp(val, guardFormulas = true) {
+  let s = String(val ?? "");
+  if (guardFormulas && /^[\t\r\n]*[=+\-@＝＋－＠]/.test(s)) {
+    s = "'" + s;
+  }
+  if (/[",\r\n]/.test(s)) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function serializeMatrixToCsv(matrix, { guardFormulas = true, withBom = true } = {}) {
+  const lines = matrix.map((row) => row.map((c) => sanitizeCsvCellOwasp(c, guardFormulas)).join(","));
+  return (withBom ? "\uFEFF" : "") + lines.join("\r\n") + "\r\n";
+}
+
+// ============================================================================
+// 4. PII Validators, Auto Column Inference, 6-Mode Masking & 1-Click Restore
+// ============================================================================
+function isValidJapanMyNumber(digits12) {
+  const s = String(digits12 || "").replace(/[^\d]/g, "");
+  if (!/^\d{12}$/.test(s)) return false;
+  let sum = 0;
+  for (let n = 1; n <= 11; n++) {
+    const p = Number(s[11 - n]);
+    const q = n <= 6 ? n + 1 : n - 5;
+    sum += p * q;
+  }
+  const rem = sum % 11;
+  const cd = rem <= 1 ? 0 : 11 - rem;
+  return cd === Number(s[11]);
+}
+
+function isValidLuhn(digits) {
+  const s = String(digits || "").replace(/[^\d]/g, "");
+  if (s.length < 13 || s.length > 19 || /^(\d)\1+$/.test(s)) return false;
+  let sum = 0;
+  let dbl = false;
+  for (let i = s.length - 1; i >= 0; i--) {
+    let d = Number(s[i]);
+    if (dbl) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+    dbl = !dbl;
+  }
+  return sum % 10 === 0;
+}
+
+function fnv1aHashHex(str, salt = "") {
+  const input = `${salt}|${str}`;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= ch + i;
+    h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  return "H_" + h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(4, "0").slice(0, 4);
+}
+
+function escapeRegExp(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Infer recommended column masking policy from header name + sample values
+ */
+function inferColumnPolicies(sheet, { hasHeader = true, lang = "ja" } = {}) {
+  const headerRow = hasHeader && sheet.rows.length > 0 ? sheet.rows[0].values : [];
+  const sampleRows = sheet.rows.slice(hasHeader ? 1 : 0, (hasHeader ? 1 : 0) + 25);
+  const policies = [];
+
+  for (let c = 0; c < sheet.colCount; c++) {
+    const header = String(headerRow[c] || `${indexToColLetters(c)}`).trim();
+    const samples = sampleRows.map((r) => String(r.values[c] || "").trim()).filter(Boolean);
+    const hl = header.toLowerCase();
+
+    let mode = "KEEP";
+    let label = lang === "en" ? "COL" : "項目";
+    let reason = "";
+
+    const emailHit = samples.some((v) => /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v));
+    const phoneHit = samples.some((v) => /^(?:\+?\d{1,3}[-\s]?)?0?\d{1,4}[-\s]\d{2,4}[-\s]\d{3,4}$/.test(v));
+    const ssnHit = samples.some((v) => /^\d{3}-\d{2}-\d{4}$/.test(v));
+    const myNumHit = samples.some((v) => /^\d{4}[-\s]?\d{4}[-\s]?\d{4}$/.test(v) && isValidJapanMyNumber(v));
+    const cardHit = samples.some((v) => {
+      const d = v.replace(/[^\d]/g, "");
+      return /^[\d\s-]+$/.test(v) && d.length >= 13 && d.length <= 19 && isValidLuhn(d);
+    });
+    const dateHit = samples.length > 0 && samples.every((v) => /^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/.test(v));
+    const prosePiiHit = !emailHit && samples.some(
+      (v) =>
+        v.length > 24 &&
+        /[\s　、。（）]/.test(v) &&
+        (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(v) || /\b(?:sk-|AKIA|\d{3}-\d{2}-\d{4})/.test(v))
+    );
+
+    if (/備考|メモ|コメント|自由記述|note|memo|comment|remark/.test(hl) || prosePiiHit) {
+      mode = "INLINE_PII";
+      label = lang === "en" ? "NOTE" : "備考";
+      reason = lang === "en" ? "Inline PII scan" : "文章内PII自動検出";
+    } else if (myNumHit || /マイナンバー|個人番号|mynumber/.test(hl)) {
+      mode = "REDACT";
+      label = lang === "en" ? "MY_NUMBER" : "マイナンバー";
+      reason = lang === "en" ? "MyNumber detected" : "マイナンバー検出";
+    } else if (ssnHit || /\bssn\b|social.?sec/.test(hl)) {
+      mode = "REDACT";
+      label = "SSN";
+      reason = "SSN";
+    } else if (cardHit || /カード番号|credit.?card/.test(hl)) {
+      mode = "PARTIAL";
+      label = lang === "en" ? "CARD" : "カード番号";
+      reason = lang === "en" ? "Card number (Luhn)" : "カード番号(Luhn)";
+    } else if (emailHit || /メール|e-?mail|mail/.test(hl)) {
+      mode = "TOKENIZE";
+      label = lang === "en" ? "EMAIL" : "メール";
+      reason = lang === "en" ? "Email column" : "メールアドレス列";
+    } else if (phoneHit || /電話|携帯|tel|phone|mobile/.test(hl)) {
+      mode = "PARTIAL";
+      label = lang === "en" ? "PHONE" : "電話番号";
+      reason = lang === "en" ? "Phone column" : "電話番号列";
+    } else if (/氏名|名前|担当者|顧客名|社員名|患者|name|full.?name|employee|customer|client/.test(hl)) {
+      mode = "TOKENIZE";
+      label = lang === "en" ? "PERSON" : "氏名";
+      reason = lang === "en" ? "Person name header" : "氏名ヘッダー";
+    } else if (/会社|法人|取引先|企業|顧客会社|company|org|vendor|employer/.test(hl)) {
+      mode = "TOKENIZE";
+      label = lang === "en" ? "COMPANY" : "会社名";
+      reason = lang === "en" ? "Company header" : "会社名ヘッダー";
+    } else if (/住所|所在地|address|street|zip|postal/.test(hl)) {
+      mode = "REDACT";
+      label = lang === "en" ? "ADDRESS" : "住所";
+      reason = lang === "en" ? "Address header" : "住所ヘッダー";
+    } else if (/生年月日|誕生日|dob|birth/.test(hl) || (dateHit && /生年|birth/.test(hl))) {
+      mode = "GENERALIZE";
+      label = lang === "en" ? "BIRTH_YM" : "生年月";
+      reason = lang === "en" ? "Date generalization" : "生年月日(年月丸め)";
+    } else if (/年齢|age/.test(hl)) {
+      mode = "GENERALIZE";
+      label = lang === "en" ? "AGE_BAND" : "年代";
+      reason = lang === "en" ? "10-yr age band" : "10歳刻み年代化";
+    } else if (/備考|メモ|コメント|自由記述|note|memo|comment|remark/.test(hl)) {
+      mode = "INLINE_PII";
+      label = lang === "en" ? "NOTE" : "備考";
+      reason = lang === "en" ? "Inline PII scan" : "文章内PII自動検出";
+    }
+
+    policies.push({
+      colIdx: c,
+      colLetter: indexToColLetters(c),
+      header,
+      mode, // KEEP | TOKENIZE | REDACT | PARTIAL | HASH | GENERALIZE | INLINE_PII
+      label,
+      reason,
+    });
+  }
+  return policies;
+}
+
+function partialMaskValue(val) {
+  const s = String(val || "").trim();
+  if (!s) return "";
+  if (s.includes("@")) {
+    const [u, d] = s.split("@");
+    return (u.slice(0, 1) || "*") + "***@" + d;
+  }
+  if (/^\+?\d[\d\s-]{6,}\d$/.test(s)) {
+    const parts = s.split("-");
+    if (parts.length === 3) return `${parts[0]}-****-${parts[2]}`;
+    return s.slice(0, 3) + "****" + s.slice(-3);
+  }
+  if (s.length <= 2) return "*".repeat(s.length);
+  if (s.length <= 5) return s[0] + "*".repeat(s.length - 1);
+  return s.slice(0, 2) + "***" + s.slice(-2);
+}
+
+function generalizeValue(val, lang = "ja") {
+  const s = String(val || "").trim();
+  if (!s) return "";
+  const dm = /^(\d{4})[-/](\d{1,2})[-/]\d{1,2}$/.exec(s);
+  if (dm) return `${dm[1]}-${dm[2].padStart(2, "0")}`;
+  const num = Number(s.replace(/,/g, ""));
+  if (Number.isFinite(num) && /^\d+(?:\.\d+)?$/.test(s.replace(/,/g, ""))) {
+    if (num >= 0 && num <= 120) {
+      const low = Math.floor(num / 10) * 10;
+      return lang === "en" ? `${low}-${low + 9}` : `${low}代(${low}-${low + 9})`;
+    }
+    const mag = num >= 100000 ? 100000 : num >= 10000 ? 10000 : 1000;
+    const low = Math.floor(num / mag) * mag;
+    return `${low.toLocaleString("en-US")}-${(low + mag - 1).toLocaleString("en-US")}`;
+  }
+  return s.slice(0, 2) + "...";
+}
+
+function maskInlineCellText(text, getToken, lang = "ja", customTerms = []) {
+  let out = String(text || "");
+  if (!out) return { text: out, count: 0 };
+  let count = 0;
+
+  const replaceWith = (re, cat, validator = null) => {
+    out = out.replace(re, (match) => {
+      if (validator && !validator(match)) return match;
+      count++;
+      return getToken(match, cat);
+    });
+  };
+
+  for (const term of customTerms) {
+    if (!term.value) continue;
+    const re = new RegExp(escapeRegExp(term.value), "g");
+    replaceWith(re, term.label || (lang === "en" ? "CUSTOM" : "固有語"));
+  }
+  replaceWith(/\b(?:sk-[A-Za-z0-9_-]{14,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,})\b/g, lang === "en" ? "SECRET" : "秘密キー");
+  replaceWith(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, lang === "en" ? "EMAIL" : "メール");
+  replaceWith(/(?<!\d)\d{4}[-\s]?\d{4}[-\s]?\d{4}(?!\d)/g, lang === "en" ? "MY_NUMBER" : "マイナンバー", isValidJapanMyNumber);
+  replaceWith(/\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/g, "SSN");
+  replaceWith(/\b(?:\d[ -]?){13,19}\b/g, lang === "en" ? "CARD" : "カード番号", (m) => isValidLuhn(m));
+  replaceWith(/(?<!\d)(?:0\d{1,4}-\d{1,4}-\d{3,4}|0[789]0\d{8})(?!\d)/g, lang === "en" ? "PHONE" : "電話番号");
+  replaceWith(/(?<!\d)\+\d{1,3}[\s-]?\(?\d{1,4}\)?[\s-]?\d{2,4}[\s-]?\d{3,4}(?!\d)/g, lang === "en" ? "PHONE" : "電話番号");
+  replaceWith(/(?:株式会社|有限会社|合同会社)[ァ-ヶーA-Za-z0-9一-龥・＆&\-]{1,20}(?<!様|殿|御中)/g, lang === "en" ? "COMPANY" : "会社名");
+  replaceWith(/\b[A-Z][A-Za-z0-9&'.-]*(?:[ -]+(?:&|[A-Z][A-Za-z0-9&'.-]*)){0,4}(?:,\s*|\s+)(?:Inc\.|LLC|Ltd\.|Corp\.)/g, lang === "en" ? "COMPANY" : "会社名");
+
+  return { text: out, count };
+}
+
+function parseCustomTerms(rawText) {
+  return String(rawText || "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const m = /^([^:：]{1,20})[:：]\s*(.+)$/.exec(line);
+      return m ? { label: m[1].trim(), value: m[2].trim() } : { label: null, value: line };
+    })
+    .filter((x) => x.value.length >= 2)
+    .sort((a, b) => b.value.length - a.value.length);
+}
+
+/**
+ * Apply column policies across a worksheet, returning masked matrix, xlsx overrides, reversible map & stats
+ */
+function maskSheetData(
+  sheet,
+  policies,
+  {
+    hasHeader = true,
+    lang = "ja",
+    salt = "sheetmask-local",
+    customTermsText = "",
+    existingMap = null,
+    rowLimit = Infinity,
+  } = {}
+) {
+  const valueToToken = new Map();
+  const tokenToMeta = new Map();
+  const counters = {};
+
+  if (existingMap && Array.isArray(existingMap.entries)) {
+    for (const ent of existingMap.entries) {
+      valueToToken.set(ent.value, ent.token);
+      tokenToMeta.set(ent.token, { value: ent.value, category: ent.category });
+      counters[ent.category] = (counters[ent.category] || 0) + 1;
+    }
+  }
+
+  const getToken = (rawVal, label) => {
+    const val = String(rawVal);
+    if (valueToToken.has(val)) return valueToToken.get(val);
+    counters[label] = (counters[label] || 0) + 1;
+    const tok = `[${label}_${counters[label]}]`;
+    valueToToken.set(val, tok);
+    tokenToMeta.set(tok, { value: val, category: label });
+    return tok;
+  };
+
+  const customTerms = parseCustomTerms(customTermsText);
+  const policyByCol = new Map(policies.map((p) => [p.colIdx, p]));
+  const maskedMatrix = [];
+  const xlsxOverrides = new Map();
+  const maskedOriginals = [];
+  let maskedCellCount = 0;
+  let protectedFormulaCount = 0;
+  let truncatedRows = 0;
+
+  const startIdx = hasHeader ? 1 : 0;
+  const maxRowsToProcess = hasHeader ? Math.min(sheet.rows.length, rowLimit + 1) : Math.min(sheet.rows.length, rowLimit);
+  if (sheet.rows.length > maxRowsToProcess) {
+    truncatedRows = sheet.rows.length - maxRowsToProcess;
+  }
+
+  for (let r = 0; r < maxRowsToProcess; r++) {
+    const rowObj = sheet.rows[r];
+    if (hasHeader && r === 0) {
+      maskedMatrix.push(rowObj.values.slice());
+      continue;
+    }
+    const newRow = rowObj.values.slice();
+    for (let c = 0; c < newRow.length; c++) {
+      const refKey = `${rowObj.rowNum}:${c}`;
+      if (sheet.formulaRefs && sheet.formulaRefs.has(refKey)) {
+        protectedFormulaCount++;
+        continue;
+      }
+      const pol = policyByCol.get(c);
+      if (!pol || pol.mode === "KEEP") continue;
+      const orig = String(newRow[c] ?? "");
+      if (!orig.trim()) continue;
+
+      let nextVal = orig;
+      if (pol.mode === "TOKENIZE") {
+        nextVal = getToken(orig, pol.label || (lang === "en" ? "TOKEN" : "仮名"));
+        maskedOriginals.push(orig);
+      } else if (pol.mode === "REDACT") {
+        nextVal = lang === "en" ? "[REDACTED]" : "[非公開]";
+        maskedOriginals.push(orig);
+      } else if (pol.mode === "PARTIAL") {
+        nextVal = partialMaskValue(orig);
+        maskedOriginals.push(orig);
+      } else if (pol.mode === "HASH") {
+        nextVal = fnv1aHashHex(orig, salt);
+        maskedOriginals.push(orig);
+      } else if (pol.mode === "GENERALIZE") {
+        nextVal = generalizeValue(orig, lang);
+        maskedOriginals.push(orig);
+      } else if (pol.mode === "INLINE_PII") {
+        const res = maskInlineCellText(orig, getToken, lang, customTerms);
+        nextVal = res.text;
+        if (res.count > 0) maskedOriginals.push(orig);
+      }
+
+      if (nextVal !== orig) {
+        newRow[c] = nextVal;
+        xlsxOverrides.set(refKey, nextVal);
+        maskedCellCount++;
+      }
+    }
+    maskedMatrix.push(newRow);
+  }
+
+  const entries = [];
+  for (const [token, meta] of tokenToMeta.entries()) {
+    entries.push({ token, value: meta.value, category: meta.category });
+  }
+
+  return {
+    maskedMatrix,
+    xlsxOverrides,
+    maskedOriginals,
+    stats: {
+      totalRows: maskedMatrix.length - (hasHeader ? 1 : 0),
+      truncatedRows,
+      maskedCellCount,
+      uniqueTokens: entries.length,
+      protectedFormulaCount,
+    },
+    mapping: {
+      version: 1,
+      tool: "SheetMaskLocal",
+      lang,
+      createdAt: new Date().toISOString(),
+      entries,
+    },
+  };
+}
+
+/**
+ * 1-Click Re-Hydration: restore [TOKEN_N] back to real values in AI replies or returned CSVs
+ */
+function restoreTokensInText(text, mapping) {
+  let out = String(text || "");
+  if (!mapping || !Array.isArray(mapping.entries) || mapping.entries.length === 0) {
+    return { restoredText: out, restoredCount: 0, unmappedTokens: [] };
+  }
+  let restoredCount = 0;
+  const sorted = [...mapping.entries].sort((a, b) => b.token.length - a.token.length);
+  for (const ent of sorted) {
+    const re = new RegExp(escapeRegExp(ent.token), "g");
+    out = out.replace(re, () => {
+      restoredCount++;
+      return ent.value;
+    });
+  }
+  const unmappedTokens = [...new Set(out.match(/\[[^\s\[\]]+_\d+\]/g) || [])];
+  return { restoredText: out, restoredCount, unmappedTokens };
+}
+
+/**
+ * Leak Rescan over masked matrix: catches leftover emails, phones, MyNumber, SSN, cards, secrets
+ */
+function rescanMatrixForLeaks(matrix, { skipHeader = true } = {}) {
+  const warnings = [];
+  const start = skipHeader ? 1 : 0;
+  const hits = { EMAIL: [], PHONE: [], MY_NUMBER: [], SSN: [], CARD: [], SECRET: [] };
+
+  for (let r = start; r < matrix.length; r++) {
+    for (let c = 0; c < matrix[r].length; c++) {
+      const s = String(matrix[r][c] || "");
+      if (!s) continue;
+      if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(s) && !/\*\*\*@/.test(s)) {
+        hits.EMAIL.push(`R${r + 1}C${c + 1}`);
+      }
+      if (/(?<!\d)0\d{1,4}-\d{1,4}-\d{3,4}(?!\d)/.test(s)) {
+        hits.PHONE.push(`R${r + 1}C${c + 1}`);
+      }
+      if (isValidJapanMyNumber(s)) {
+        hits.MY_NUMBER.push(`R${r + 1}C${c + 1}`);
+      }
+      if (/\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/.test(s)) {
+        hits.SSN.push(`R${r + 1}C${c + 1}`);
+      }
+      if (isValidLuhn(s)) {
+        hits.CARD.push(`R${r + 1}C${c + 1}`);
+      }
+      if (/\b(?:sk-[A-Za-z0-9_-]{14,}|AKIA[0-9A-Z]{16})\b/.test(s)) {
+        hits.SECRET.push(`R${r + 1}C${c + 1}`);
+      }
+    }
+  }
+
+  for (const [code, locs] of Object.entries(hits)) {
+    if (locs.length > 0) {
+      warnings.push({ code, count: locs.length, samples: locs.slice(0, 5) });
+    }
+  }
+  return { clean: warnings.length === 0, warningCount: warnings.length, warnings };
+}
+
+/**
+ * Body-Free Audit Log CSV (OWASP-safe, UTF-8 BOM, zero raw PII)
+ */
+function buildSheetAuditCsv(events, lang = "ja") {
+  const header =
+    lang === "en"
+      ? ["AuditID", "Timestamp", "FileName", "Sheet", "Rows", "MaskedCells", "ProtectedFormulas", "Verification"]
+      : ["監査ID", "処理日時", "ファイル名", "シート名", "処理行数", "マスク済セル数", "保護数式セル数", "検証コード"];
+  const rows = [header];
+  events.forEach((ev, idx) => {
+    rows.push([
+      `SM-${String(idx + 1).padStart(4, "0")}`,
+      ev.timestamp || new Date().toISOString(),
+      ev.fileName || "-",
+      ev.sheetName || "-",
+      String(ev.rows || 0),
+      String(ev.maskedCells || 0),
+      String(ev.protectedFormulas || 0),
+      ev.verification || "CSP_0B_LOCAL",
+    ]);
+  });
+  return serializeMatrixToCsv(rows, { guardFormulas: true, withBom: true });
+}
+
+// ============================================================================
+// 5. Built-in Sample .xlsx Binary Generator (Zero-Friction 1-Click Test!)
+// ============================================================================
+async function buildSampleXlsx(lang = "ja") {
+  const isEn = lang === "en";
+  const sheetName = isEn ? "HR_Clients" : "顧客・社員名簿";
+  const rowsData = isEn
+    ? [
+        ["ID", "Employee Name", "Company", "Email", "Phone", "Annual Bonus", "Age", "Notes"],
+        ["E-01", "Sarah Jenkins", "Acme Robotics Inc.", "sarah.jenkins@acme-robotics.example.com", "+1-415-555-0199", 8500, 34, "Contact sarah.jenkins@acme-robotics.example.com for Q1 NDA."],
+        ["E-02", "Michael Vance", "Northstar Bio LLC", "m.vance@northstar.example.com", "+1-212-555-0144", 12000, 42, "SSN 123-45-6789 verified by HR; key sk-sample9876543210abcd."],
+        ["E-03", "Sarah Jenkins", "Acme Robotics Inc.", "sarah.jenkins@acme-robotics.example.com", "+1-415-555-0199", 4500, 34, "Repeat engagement with Acme Robotics Inc."],
+        ["TOTAL", "", "", "", "", { formula: "SUM(F2:F4)", cached: "25000" }, "", "Formula cell auto-protected"],
+      ]
+    : [
+        ["ID", "氏名", "会社名", "メールアドレス", "電話番号", "月額報酬", "年齢", "備考"],
+        ["EMP-01", "山田太郎", "株式会社サンプル商事", "yamada.taro@sample-corp.example.jp", "03-1234-5678", 480000, 34, "担当：yamada.taro@sample-corp.example.jp（株式会社サンプル商事）"],
+        ["EMP-02", "佐藤花子", "合同会社ミライ技研", "sato.hanako@mirai.example.jp", "090-9876-5432", 520000, 41, "APIキー sk-sample9876543210abcd は本番前に入替予定"],
+        ["EMP-03", "山田太郎", "株式会社サンプル商事", "yamada.taro@sample-corp.example.jp", "03-1234-5678", 120000, 34, "株式会社サンプル商事 追加保守案件"],
+        ["合計", "", "", "", "", { formula: "SUM(F2:F4)", cached: "1120000" }, "", "数式セルは自動保護されます"],
+      ];
+
+  const strings = [];
+  const ssMap = new Map();
+  const intern = (s) => {
+    const key = String(s);
+    if (ssMap.has(key)) return ssMap.get(key);
+    const i = strings.length;
+    strings.push(key);
+    ssMap.set(key, i);
+    return i;
+  };
+
+  let sheetRowsXml = "";
+  rowsData.forEach((row, rIdx) => {
+    const rNum = rIdx + 1;
+    let cellsXml = "";
+    row.forEach((val, cIdx) => {
+      const ref = `${indexToColLetters(cIdx)}${rNum}`;
+      if (val && typeof val === "object" && val.formula) {
+        cellsXml += `<c r="${ref}"><f>${encodeXml(val.formula)}</f><v>${encodeXml(val.cached)}</v></c>`;
+      } else if (typeof val === "number") {
+        cellsXml += `<c r="${ref}"><v>${val}</v></c>`;
+      } else if (val !== "") {
+        cellsXml += `<c r="${ref}" t="s"><v>${intern(val)}</v></c>`;
+      }
+    });
+    sheetRowsXml += `<row r="${rNum}">${cellsXml}</row>`;
+  });
+
+  const enc = new TextEncoder();
+  const entries = new Map();
+  entries.set(
+    "[Content_Types].xml",
+    enc.encode(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+        `<Default Extension="xml" ContentType="application/xml"/>` +
+        `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+        `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+        `<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>` +
+        `<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>` +
+        `</Types>`
+    )
+  );
+  entries.set(
+    "_rels/.rels",
+    enc.encode(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+        `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>` +
+        `</Relationships>`
+    )
+  );
+  entries.set(
+    "docProps/core.xml",
+    enc.encode(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">` +
+        `<dc:creator>SampleUser_PII_Author</dc:creator><cp:lastModifiedBy>SampleUser_PII_Author</cp:lastModifiedBy></cp:coreProperties>`
+    )
+  );
+  entries.set(
+    "xl/workbook.xml",
+    enc.encode(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+        `<sheets><sheet name="${encodeXml(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`
+    )
+  );
+  entries.set(
+    "xl/_rels/workbook.xml.rels",
+    enc.encode(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+        `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>` +
+        `</Relationships>`
+    )
+  );
+  entries.set(
+    "xl/sharedStrings.xml",
+    enc.encode(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${strings.length}" uniqueCount="${strings.length}">` +
+        strings.map((s) => `<si><t xml:space="preserve">${encodeXml(s)}</t></si>`).join("") +
+        `</sst>`
+    )
+  );
+  entries.set(
+    "xl/worksheets/sheet1.xml",
+    enc.encode(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRowsXml}</sheetData></worksheet>`
+    )
+  );
+
+  return await writeZipArchive(entries, { compress: true });
+}
+
+
+  const LANG = "en";
+  const IS_PRO = false;
+// Browser UI Controller for MG8-E1 表データ匿名化ローカル / SheetMask Local (Zero External Requests)
+  const $ = (id) => document.getElementById(id);
+
+  const MODE_OPTIONS =
+    LANG === "en"
+      ? [
+          ["KEEP", "Keep Original"],
+          ["TOKENIZE", "Pseudonymize ([TOKEN_N] · Reversible)"],
+          ["REDACT", "Redact ([REDACTED])"],
+          ["PARTIAL", "Partial Mask (t***@...)"],
+          ["HASH", "Salted Hash (Irreversible)"],
+          ["GENERALIZE", "Generalize (YYYY-MM / 10-yr Band)"],
+          ["INLINE_PII", "Inline Text PII Scan"],
+        ]
+      : [
+          ["KEEP", "そのまま保持"],
+          ["TOKENIZE", "決定論的仮名化（[氏名_1]・復元可）"],
+          ["REDACT", "完全非公開（[非公開]）"],
+          ["PARTIAL", "部分マスク（t***@...）"],
+          ["HASH", "ソルト付ハッシュ（不可逆結合キー）"],
+          ["GENERALIZE", "汎用化丸め（YYYY-MM / 10歳年代）"],
+          ["INLINE_PII", "文章内PII自動検出（備考欄向け）"],
+        ];
+
+  const T =
+    LANG === "en"
+      ? {
+          loaded: (n, s, r, f) => `Loaded ${n} (${s} sheet(s), ${r} rows, ${f} formula cell(s) auto-protected). Review inferred rules below.`,
+          maskedOk: (r, c, f, t, tr) =>
+            `Masked ${c} cell(s) across ${r} row(s) (${t} unique tokens, ${f} formula cell(s) protected).${tr > 0 ? ` Free Lite limited to first 50 rows (${tr} rows skipped).` : ""}`,
+          xlsxOk: (kb, leaks) =>
+            `Exported formula-safe .xlsx (${kb} KB). Binary XML proof: ${leaks === 0 ? "0 raw masked values in sharedStrings/XML PASS!" : leaks + " residue item(s) flagged."}`,
+          csvOk: (r) => `Exported OWASP-safe UTF-8 BOM CSV (${r} rows).`,
+          restoreOk: (n, u) => `Restored ${n} token(s) locally.${u > 0 ? ` (${u} unmapped token(s) remained)` : ""}`,
+          noMap: "Run masking first or import a saved mapping JSON before restoring.",
+          leakClean: "Leak Rescan PASS: 0 obvious leftover emails, phones, SSNs, MyNumbers, cards, or API keys found.",
+          leakFound: (n) => `Leak Rescan flagged ${n} pattern group(s). Check cell coordinates and adjust column rules.`,
+          sampleAiReply:
+            "Executive Summary:\n- Highest bonus recipient: [PERSON_2] at [COMPANY_2] ($12,000)\n- Repeat contributor: [PERSON_1] at [COMPANY_1] ([EMAIL_1]) across 2 entries.",
+          noLogs: "No masking runs recorded yet in this session.",
+          encSaved: "Exported AES-256-GCM encrypted mapping JSON locally.",
+          encPlain: "Exported local JSON mapping (Web Crypto unavailable or no passphrase entered).",
+          encLoaded: (n) => `Imported mapping (${n} entries). Ready for 1-click restore.`,
+          encBad: "Import/decryption failed. Check your passphrase or JSON file.",
+        }
+      : {
+          loaded: (n, s, r, f) => `${n} を読み込みました（${s}シート / ${r}行 / 数式セル ${f}件自動保護）。下の列ルールを確認して実行してください。`,
+          maskedOk: (r, c, f, t, tr) =>
+            `${r}行中の ${c}セルを匿名化しました（ユニーク仮名 ${t}件・数式セル ${f}件保護）。${tr > 0 ? `※無料Liteは先頭50行まで（残り ${tr}行はPro版で解放）。` : ""}`,
+          xlsxOk: (kb, leaks) =>
+            `数式保護 .xlsx（${kb} KB）を書き出しました。【バイナリ検証：sharedStrings/全XML内マスク済み元値 ${leaks === 0 ? "0件 PASS" : leaks + "件残存注意"}】`,
+          csvOk: (r) => `OWASP数式無害化済 UTF-8 BOM CSV（${r}行）を出力しました。`,
+          restoreOk: (n, u) => `${n}箇所の仮名トークンを実名へ復元しました。${u > 0 ? `（未一致トークン ${u}件）` : ""}`,
+          noMap: "先に表データを匿名化するか、保存済み対応表JSONを読み込んでください。",
+          leakClean: "漏れ再スキャン OK：明らかなメール・電話・マイナンバー・カード番号・APIキーの残存は検出されませんでした（※最終目視確認は必ず実施してください）。",
+          leakFound: (n) => `漏れ注意：${n}種類のPII候補が処理済みセルに残っています。列ルールを見直してください。`,
+          sampleAiReply:
+            "AI分析サマリー例：\n・最高額対象者：[会社名_2] の [氏名_2] 様（月額520,000円）\n・複数案件担当：[会社名_1] の [氏名_1] 様（連絡先：[メール_1]）",
+          noLogs: "このセッションでの処理履歴はまだありません。",
+          encSaved: "AES-256-GCM 暗号化済みローカル対応表（JSON）を保存しました。",
+          encPlain: "ローカル対応表（JSON）を保存しました（パスフレーズ未入力またはfile://制約のため平文JSON保存）。",
+          encLoaded: (n) => `対応表（${n}件）を読み込みました。1クリック復元が利用できます。`,
+          encBad: "復号または読み込みに失敗しました。パスフレーズやJSON形式をご確認ください。",
+        };
+
+  const state = {
+    fileName: "",
+    workbook: null,
+    activeSheetIdx: 0,
+    policiesBySheet: {}, // { [sheetIdx]: policy[] }
+    lastResult: null,
+    overridesBySheetPath: new Map(),
+    mapping: null,
+    auditEvents: [],
+  };
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function downloadBlob(data, filename, mime) {
+    const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function stamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  }
+
+  function setStatus(id, msg, kind = "info") {
+    const el = $(id);
+    if (!el) return;
+    el.className = `status-box status-${kind}`;
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  // -------------------------------------------------------------------------
+  // Accessible Tabs + hidden="until-found" beforematch sync (Modern Web Guidance)
+  // -------------------------------------------------------------------------
+  const tabBtns = Array.from(document.querySelectorAll('[role="tab"]'));
+  const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+  function selectTab(targetBtn, moveFocus = false) {
+    const targetPanelId = targetBtn.dataset.panel;
+    for (const btn of tabBtns) {
+      const sel = btn === targetBtn;
+      btn.setAttribute("aria-selected", sel ? "true" : "false");
+      btn.tabIndex = sel ? 0 : -1;
+    }
+    for (const panel of tabPanels) {
+      if (panel.id === targetPanelId) {
+        panel.removeAttribute("hidden");
+      } else {
+        panel.setAttribute("hidden", "until-found");
+      }
+    }
+    if (moveFocus) targetBtn.focus();
+    try {
+      targetBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    } catch (_) {}
+  }
+
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => selectTab(btn, false));
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        selectTab(tabBtns[(idx + 1) % tabBtns.length], true);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        selectTab(tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length], true);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        selectTab(tabBtns[0], true);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        selectTab(tabBtns[tabBtns.length - 1], true);
+      }
+    });
+  });
+
+  tabPanels.forEach((panel) => {
+    panel.addEventListener("beforematch", () => {
+      const btn = tabBtns.find((b) => b.dataset.panel === panel.id);
+      if (btn) selectTab(btn, false);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Workbook Loading, Column Policy UI & Mask Execution
+  // -------------------------------------------------------------------------
+  function getActiveSheet() {
+    if (!state.workbook) return null;
+    return state.workbook.sheets[state.activeSheetIdx] || state.workbook.sheets[0];
+  }
+
+  function renderSheetSelector() {
+    const sel = $("sheetSelect");
+    sel.innerHTML = "";
+    if (!state.workbook) return;
+    const sheets = IS_PRO ? state.workbook.sheets : state.workbook.sheets.slice(0, 1);
+    sheets.forEach((sh, i) => {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = `${sh.name} (${sh.rows.length} rows${sh.formulaCount ? ` / ${sh.formulaCount} formulas` : ""})`;
+      if (i === state.activeSheetIdx) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function ensurePoliciesForSheet(idx) {
+    if (!state.workbook) return [];
+    if (!state.policiesBySheet[idx]) {
+      state.policiesBySheet[idx] = inferColumnPolicies(state.workbook.sheets[idx], {
+        hasHeader: $("chkHeader").checked,
+        lang: LANG,
+      });
+    }
+    return state.policiesBySheet[idx];
+  }
+
+  function renderColumnPolicies() {
+    const grid = $("colPoliciesGrid");
+    grid.innerHTML = "";
+    const sheet = getActiveSheet();
+    if (!sheet) return;
+    const policies = ensurePoliciesForSheet(state.activeSheetIdx);
+
+    policies.forEach((pol) => {
+      const card = document.createElement("div");
+      card.className = "col-card" + (pol.mode !== "KEEP" ? " active-mask" : "");
+
+      const head = document.createElement("div");
+      head.className = "col-head";
+      head.innerHTML = `<span><code>${escapeHtml(pol.colLetter)}</code> ${escapeHtml(pol.header)}</span>` +
+        (pol.reason ? `<span class="col-reason">${escapeHtml(pol.reason)}</span>` : "");
+
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", pol.header);
+      for (const [val, txt] of MODE_OPTIONS) {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = txt;
+        if (pol.mode === val) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener("change", () => {
+        pol.mode = sel.value;
+        card.className = "col-card" + (pol.mode !== "KEEP" ? " active-mask" : "");
+        runMasking();
+      });
+
+      card.appendChild(head);
+      card.appendChild(sel);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderPreviewTable(matrix, sheet, overrides) {
+    const thead = $("previewThead");
+    const tbody = $("previewTbody");
+    if (!matrix || matrix.length === 0) {
+      thead.innerHTML = "";
+      tbody.innerHTML = `<tr><td class="muted" style="text-align:center;">-</td></tr>`;
+      return;
+    }
+    const hasHdr = $("chkHeader").checked;
+    const headerRow = hasHdr ? matrix[0] : matrix[0].map((_, i) => indexToColLetters(i));
+    thead.innerHTML = "<tr><th>#</th>" + headerRow.map((h) => `<th>${escapeHtml(h)}</th>`).join("") + "</tr>";
+
+    const start = hasHdr ? 1 : 0;
+    const slice = matrix.slice(start, start + 40);
+    tbody.innerHTML = slice
+      .map((row, idx) => {
+        const origRowNum = sheet.rows[start + idx] ? sheet.rows[start + idx].rowNum : start + idx + 1;
+        const tds = row
+          .map((cell, cIdx) => {
+            const key = `${origRowNum}:${cIdx}`;
+            const isF = sheet.formulaRefs && sheet.formulaRefs.has(key);
+            const isM = overrides && overrides.has(key);
+            const cls = isF ? ' class="cell-formula"' : isM ? ' class="cell-masked"' : "";
+            return `<td${cls}>${escapeHtml(cell)}${isF ? " (fx)" : ""}</td>`;
+          })
+          .join("");
+        return `<tr><th>${idx + 1}</th>${tds}</tr>`;
+      })
+      .join("");
+  }
+
+  function renderMappingTable() {
+    const tbody = $("mapTbody");
+    if (!state.mapping || !state.mapping.entries.length) {
+      tbody.innerHTML = `<tr><td colspan="3" class="muted" style="text-align:center;">-</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = state.mapping.entries
+      .map((e) => `<tr><td><code>${escapeHtml(e.token)}</code></td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.value)}</td></tr>`)
+      .join("");
+  }
+
+  function renderAuditTable() {
+    const tbody = $("auditTbody");
+    if (!state.auditEvents.length) {
+      tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center;">${escapeHtml(T.noLogs)}</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = state.auditEvents
+      .map(
+        (ev, i) =>
+          `<tr><td>SM-${String(i + 1).padStart(4, "0")}</td><td>${escapeHtml(ev.timestamp.replace("T", " ").slice(0, 19))}</td><td>${escapeHtml(ev.fileName)}</td><td>${escapeHtml(ev.sheetName)}</td><td>${ev.rows} / ${ev.maskedCells}</td><td>${ev.protectedFormulas}</td><td><code>${escapeHtml(ev.verification)}</code></td></tr>`
+      )
+      .join("");
+  }
+
+  function runMasking() {
+    const sheet = getActiveSheet();
+    if (!sheet) return;
+    const policies = ensurePoliciesForSheet(state.activeSheetIdx);
+    const res = maskSheetData(sheet, policies, {
+      hasHeader: $("chkHeader").checked,
+      lang: LANG,
+      salt: $("hashSalt").value || "mg-local-salt",
+      customTermsText: $("customTerms").value || "",
+      existingMap: null,
+      rowLimit: IS_PRO ? Infinity : 50,
+    });
+
+    state.lastResult = res;
+    state.mapping = res.mapping;
+    state.overridesBySheetPath.set(sheet.path, res.xlsxOverrides);
+
+    $("kpiRows").textContent = String(res.stats.totalRows);
+    $("kpiMasked").textContent = String(res.stats.maskedCellCount);
+    $("kpiFormulas").textContent = String(res.stats.protectedFormulaCount);
+    $("kpiTokens").textContent = String(res.stats.uniqueTokens);
+
+    $("btnExportCsv").disabled = false;
+    if (IS_PRO && $("btnExportXlsx")) {
+      $("btnExportXlsx").disabled = state.workbook.kind !== "xlsx";
+    }
+
+    renderPreviewTable(res.maskedMatrix, sheet, res.xlsxOverrides);
+    renderMappingTable();
+
+    setStatus(
+      "maskStatus",
+      T.maskedOk(
+        res.stats.totalRows,
+        res.stats.maskedCellCount,
+        res.stats.protectedFormulaCount,
+        res.stats.uniqueTokens,
+        res.stats.truncatedRows
+      ),
+      "ok"
+    );
+
+    const leak = rescanMatrixForLeaks(res.maskedMatrix, { skipHeader: $("chkHeader").checked });
+    renderLeakBox(leak);
+
+    state.auditEvents.push({
+      timestamp: new Date().toISOString(),
+      fileName: state.fileName,
+      sheetName: sheet.name,
+      rows: res.stats.totalRows,
+      maskedCells: res.stats.maskedCellCount,
+      protectedFormulas: res.stats.protectedFormulaCount,
+      verification: leak.clean ? "CSP_0B_LEAK_0_PASS" : `CSP_0B_LEAK_WARN_${leak.warningCount}`,
+    });
+    renderAuditTable();
+
+    if (!IS_PRO && typeof showPostRunProBar === "function") {
+      showPostRunProBar(res.stats);
+    }
+  }
+
+  function renderLeakBox(leak) {
+    const el = $("auditLeakBox");
+    if (!el) return;
+    if (leak.clean) {
+      el.className = "status-box status-ok";
+      el.textContent = T.leakClean;
+    } else {
+      el.className = "status-box status-warn";
+      el.textContent =
+        T.leakFound(leak.warningCount) +
+        " [" +
+        leak.warnings.map((w) => `${w.code}:${w.count}(${w.samples.join(",")})`).join(" | ") +
+        "]";
+    }
+    el.hidden = false;
+  }
+
+  async function loadFileBuffer(uint8Bytes, fileName) {
+    try {
+      const lower = fileName.toLowerCase();
+      let wb;
+      if (lower.endsWith(".xlsx")) {
+        wb = await parseXlsxWorkbook(uint8Bytes);
+      } else {
+        const { text } = decodeCsvBytes(uint8Bytes);
+        wb = parseCsvMatrix(text);
+      }
+      state.fileName = fileName;
+      state.workbook = wb;
+      state.activeSheetIdx = 0;
+      state.policiesBySheet = {};
+      state.overridesBySheetPath = new Map();
+
+      $("fileInfo").textContent = `${fileName} (${wb.kind.toUpperCase()})`;
+      $("btnRunMask").disabled = false;
+      renderSheetSelector();
+      renderColumnPolicies();
+      const sh = getActiveSheet();
+      setStatus("maskStatus", T.loaded(fileName, wb.sheets.length, sh.rows.length, sh.formulaCount), "ok");
+      runMasking();
+    } catch (err) {
+      setStatus("maskStatus", "Error: " + (err && err.message ? err.message : String(err)), "warn");
+    }
+  }
+
+  // Event Bindings
+  const dropzone = $("dropzone");
+  const fileInput = $("fileInput");
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) await loadFileBuffer(new Uint8Array(await f.arrayBuffer()), f.name);
+  });
+  fileInput.addEventListener("change", async () => {
+    const f = fileInput.files && fileInput.files[0];
+    if (f) {
+      await loadFileBuffer(new Uint8Array(await f.arrayBuffer()), f.name);
+      fileInput.value = "";
+    }
+  });
+
+  $("btnSampleXlsx").addEventListener("click", async () => {
+    const bytes = await buildSampleXlsx(LANG);
+    $("restoreInput").value = T.sampleAiReply;
+    await loadFileBuffer(bytes, LANG === "en" ? "sample_hr_clients.xlsx" : "sample_kokyaku_shain.xlsx");
+  });
+
+  $("btnSampleCsv").addEventListener("click", async () => {
+    const csv =
+      LANG === "en"
+        ? "ID,Employee Name,Company,Email,Phone,Age,Notes\n1,Sarah Jenkins,Acme Robotics Inc.,sarah@acme.example.com,+1-415-555-0199,34,Contact sarah@acme.example.com\n2,Michael Vance,Northstar Bio LLC,m.vance@northstar.example.com,+1-212-555-0144,42,SSN 123-45-6789"
+        : "ID,氏名,会社名,メールアドレス,電話番号,年齢,備考\n1,山田太郎,株式会社サンプル商事,yamada@sample.example.jp,03-1234-5678,34,担当：yamada@sample.example.jp\n2,佐藤花子,合同会社ミライ技研,sato@mirai.example.jp,090-9876-5432,41,APIキー sk-sample9876543210abcd";
+    $("restoreInput").value = T.sampleAiReply;
+    await loadFileBuffer(new TextEncoder().encode(csv), LANG === "en" ? "sample_clients.csv" : "sample_meibo.csv");
+  });
+
+  $("btnClear").addEventListener("click", () => {
+    state.fileName = "";
+    state.workbook = null;
+    state.policiesBySheet = {};
+    state.lastResult = null;
+    state.mapping = null;
+    $("fileInfo").textContent = "-";
+    $("sheetSelect").innerHTML = "";
+    $("colPoliciesGrid").innerHTML = "";
+    $("previewThead").innerHTML = "";
+    $("previewTbody").innerHTML = "";
+    $("btnRunMask").disabled = true;
+    $("btnExportCsv").disabled = true;
+    if (IS_PRO && $("btnExportXlsx")) $("btnExportXlsx").disabled = true;
+    $("kpiRows").textContent = "0";
+    $("kpiMasked").textContent = "0";
+    $("kpiFormulas").textContent = "0";
+    $("kpiTokens").textContent = "0";
+    setStatus("maskStatus", "", "info");
+    renderMappingTable();
+  });
+
+  $("sheetSelect").addEventListener("change", () => {
+    state.activeSheetIdx = Number($("sheetSelect").value) || 0;
+    renderColumnPolicies();
+    runMasking();
+  });
+  $("chkHeader").addEventListener("change", () => {
+    state.policiesBySheet[state.activeSheetIdx] = null;
+    renderColumnPolicies();
+    runMasking();
+  });
+  $("btnRunMask").addEventListener("click", runMasking);
+
+  $("btnExportCsv").addEventListener("click", () => {
+    if (!state.lastResult) return;
+    const csv = serializeMatrixToCsv(state.lastResult.maskedMatrix, {
+      guardFormulas: $("chkOwasp").checked,
+      withBom: true,
+    });
+    const outName = state.fileName.replace(/\.[^.]+$/, "") + `_masked_${stamp()}.csv`;
+    downloadBlob(csv, outName, "text/csv;charset=utf-8");
+    setStatus("maskStatus", T.csvOk(state.lastResult.stats.totalRows), "ok");
+  });
+
+  if (IS_PRO) {
+    $("btnExportXlsx").addEventListener("click", async () => {
+      if (!state.workbook || state.workbook.kind !== "xlsx" || !state.lastResult) return;
+      const outBytes = await rebuildMaskedXlsx(state.workbook, state.overridesBySheetPath);
+      const proof = await verifyXlsxZeroLeakedValues(outBytes, state.lastResult.maskedOriginals);
+      const outName = state.fileName.replace(/\.xlsx$/i, "") + `_masked_${stamp()}.xlsx`;
+      downloadBlob(outBytes, outName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      const kb = Math.max(1, Math.round(outBytes.length / 1024));
+      setStatus("maskStatus", T.xlsxOk(kb, proof.leakedCount), proof.ok ? "ok" : "warn");
+    });
+  }
+
+  // Restore & Encrypted Mapping
+  $("btnRunRestore").addEventListener("click", () => {
+    if (!state.mapping || !state.mapping.entries.length) return setStatus("restoreStatus", T.noMap, "warn");
+    const res = restoreTokensInText($("restoreInput").value || "", state.mapping);
+    $("restoreOutput").value = res.restoredText;
+    setStatus("restoreStatus", T.restoreOk(res.restoredCount, res.unmappedTokens.length), res.unmappedTokens.length ? "warn" : "ok");
+  });
+
+  function u8ToB64(u8) {
+    let s = "";
+    for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function b64ToU8(b64) {
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+  async function deriveAesKey(pass, salt) {
+    const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+
+  if (IS_PRO && $("btnExportMap")) {
+    $("btnExportMap").addEventListener("click", async () => {
+      if (!state.mapping || !state.mapping.entries.length) return setStatus("restoreStatus", T.noMap, "warn");
+      const pass = ($("mapPassphrase").value || "").trim();
+      const plain = JSON.stringify(state.mapping, null, 2);
+      if (pass && window.crypto && window.crypto.subtle) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(pass, salt);
+        const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plain)));
+        const payload = JSON.stringify({ format: "SHEETMASK_AES256GCM_V1", salt: u8ToB64(salt), iv: u8ToB64(iv), data: u8ToB64(cipher) }, null, 2);
+        downloadBlob(payload, `sheetmask_map_encrypted_${stamp()}.json`, "application/json");
+        setStatus("restoreStatus", T.encSaved, "ok");
+      } else {
+        downloadBlob(plain, `sheetmask_map_local_${stamp()}.json`, "application/json");
+        setStatus("restoreStatus", T.encPlain, "warn");
+      }
+    });
+  }
+
+  $("importMapFile").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (parsed.format === "SHEETMASK_AES256GCM_V1") {
+        const pass = ($("mapPassphrase").value || "").trim();
+        if (!pass) throw new Error("pass required");
+        const key = await deriveAesKey(pass, b64ToU8(parsed.salt));
+        const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToU8(parsed.iv) }, key, b64ToU8(parsed.data));
+        state.mapping = JSON.parse(new TextDecoder().decode(dec));
+      } else if (Array.isArray(parsed.entries)) {
+        state.mapping = parsed;
+      } else {
+        throw new Error("invalid");
+      }
+      renderMappingTable();
+      setStatus("restoreStatus", T.encLoaded(state.mapping.entries.length), "ok");
+    } catch (_) {
+      setStatus("restoreStatus", T.encBad, "warn");
+    }
+    e.target.value = "";
+  });
+
+  $("btnRescan").addEventListener("click", () => {
+    if (!state.lastResult) return;
+    renderLeakBox(rescanMatrixForLeaks(state.lastResult.maskedMatrix, { skipHeader: $("chkHeader").checked }));
+  });
+
+  if (IS_PRO && $("btnExportAuditCsv")) {
+    $("btnExportAuditCsv").addEventListener("click", () => {
+      const csv = buildSheetAuditCsv(state.auditEvents, LANG);
+      downloadBlob(csv, `sheetmask_audit_log_${stamp()}.csv`, "text/csv;charset=utf-8");
+      setStatus("auditStatus", LANG === "en" ? "Exported body-free Audit Log CSV." : "本文非含有・監査ログCSVを出力しました。", "ok");
+    });
+  }
+
+  $("btnPrintSpec").addEventListener("click", () => {
+    selectTab($("tab-spec"), false);
+    window.print();
+  });
+
+  // Lite Pro Preview Dialog + Post-Run Bar (Modern Web Guidance compliant)
+  if (!IS_PRO) {
+    let proBarDismissed = false;
+    function showPostRunProBar(stats) {
+      const bar = $("postRunProBar");
+      const msg = $("postRunProMsg");
+      if (!bar || !msg || proBarDismissed) return;
+      msg.innerHTML =
+        LANG === "en"
+          ? `<strong>✨ Masked ${stats.maskedCellCount} cells (${stats.protectedFormulaCount} formulas protected · 0 bytes uploaded)</strong> — Unlock unlimited rows/sheets, direct zero-residue .xlsx export, AES-256-GCM map &amp; Audit CSV in SheetMask Pro.`
+          : `<strong>✨ ${stats.maskedCellCount}セルをローカル匿名化しました（数式 ${stats.protectedFormulaCount}件保護・外部送信0バイト）</strong>：行数/シート無制限・残骸ゼロ .xlsx 直接書き出し・暗号化対応表・監査CSVは Pro / 法人パックで解放されます。`;
+      bar.hidden = false;
+    }
+
+    const dlg = $("proPreviewDialog");
+    if (dlg) {
+      const INFO =
+        LANG === "en"
+          ? {
+              xlsx: {
+                title: "Formula-Safe, Zero-Residue .xlsx Direct Export (Pro)",
+                desc: "Rebuilds xl/sharedStrings.xml cleanly from masked strings only, strips docProps author metadata, keeps styles & <f> formulas intact, and verifies 0 leaked originals inside the ZIP XML.",
+                sample: "Binary Proof: xl/sharedStrings.xml rebuilt (0 raw PII)\nProtected Formulas: =SUM(F2:F4) intact | docProps/core.xml creator scrubbed",
+              },
+              encMap: {
+                title: "AES-256-GCM Encrypted Mapping File (Pro)",
+                desc: "Encrypts your local token map with PBKDF2 + AES-256-GCM so you can re-hydrate returned AI or consultant spreadsheets days later.",
+                sample: '{"format":"SHEETMASK_AES256GCM_V1","salt":"...","iv":"...","data":"..."}',
+              },
+              auditCsv: {
+                title: "Body-Free IT Audit Log CSV (Pro)",
+                desc: "Exports OWASP-safe UTF-8 BOM audit logs proving rows processed, cells masked, formulas protected, and 0-leak verification without storing a single PII character.",
+                sample: "AuditID,Timestamp,FileName,Sheet,Rows,MaskedCells,ProtectedFormulas,Verification\nSM-0001,2026-12-25,hr.xlsx,HR_Clients,4,15,1,CSP_0B_LEAK_0_PASS",
+              },
+              overview: {
+                title: "SheetMask Local Pro & Team Packs ($0/mo One-Time)",
+                desc: "Unlimited rows & multi-sheet .xlsx, formula-safe zero-residue .xlsx export, AES-256-GCM encrypted maps, Audit CSV & printable A4 IT Security Spec.",
+                sample: "Individual Pro: $29 Early-Bird (Reg. $49)\nTeam 5-Seat: $149 · Org Unlimited: $279",
+              },
+            }
+          : {
+              xlsx: {
+                title: "数式保護＆残骸ゼロ .xlsx 直接書き出し（Pro / 法人パック）",
+                desc: "xl/sharedStrings.xml を完全再構築してZIP展開しても生PIIが1バイトも残らない正規 .xlsx を直接出力。SUM/VLOOKUP数式と書式を保持し、作成者メタデータも自動消去します。",
+                sample: "バイナリ検証：xl/sharedStrings.xml 残存元値 0件 PASS\n保護数式：=SUM(F2:F4) 保持 ｜ docProps/core.xml 作成者情報消去済",
+              },
+              encMap: {
+                title: "AES-256-GCM 暗号化対応表の保存（Pro / 法人パック）",
+                desc: "仮名トークンと実名の対応表を暗号化してローカル保存。後日返却されたAI分析結果や外注成果物を1クリックで実名へ戻せます。",
+                sample: '{"format":"SHEETMASK_AES256GCM_V1","salt":"...","iv":"...","data":"..."}',
+              },
+              auditCsv: {
+                title: "本文非含有・監査ログ CSV 出力（Pro / 法人パック）",
+                desc: "処理シート・行数・マスクセル数・保護数式数・検証コードのみをOWASP安全化CSVで出力。社外共有や情シス監査の証跡として保管できます。",
+                sample: "監査ID,処理日時,ファイル名,シート名,処理行数,マスク済セル数,保護数式セル数,検証コード\nSM-0001,2026-12-25,meibo.xlsx,顧客・社員名簿,4,15,1,CSP_0B_LEAK_0_PASS",
+              },
+              overview: {
+                title: "表データ匿名化ローカル Pro / 法人5席 / 社内無制限（買切・月額0円）",
+                desc: "行数/シート無制限・残骸ゼロ .xlsx 直接書き出し・暗号化対応表・監査ログCSV・情シスA4仕様書PDFをすべて同梱しています。",
+                sample: "個人 Pro：先着モニター ¥1,980（通常 ¥4,980）\n法人 5席パック：¥19,800 ／ 社内無制限パック：¥29,800",
+              },
+            };
+
+      function openDlg(key) {
+        const info = INFO[key] || INFO.overview;
+        $("proDialogTitle").textContent = info.title;
+        const st = state.lastResult ? state.lastResult.stats : null;
+        $("proDialogStat").textContent =
+          LANG === "en"
+            ? st
+              ? `Session stats: ${st.maskedCellCount} masked cells, ${st.protectedFormulaCount} protected formulas (0 bytes uploaded).`
+              : "Click 'Load Sample Excel (.xlsx)' above to test full masking right now."
+            : st
+              ? `現在のセッション：${st.maskedCellCount}セル匿名化・数式 ${st.protectedFormulaCount}件保護（外部送信0バイト検証済）`
+              : "先に「サンプルExcel（.xlsx）で試す」で数式保護と仮名化をお試しいただけます。";
+        $("proDialogDesc").textContent = info.desc;
+        $("proDialogSample").textContent = info.sample;
+        $("proDialogHint").textContent =
+          LANG === "en"
+            ? "100% offline single-file HTML (CSP connect-src 'none') · Works in Airplane Mode."
+            : "※外部送信0バイト（CSP connect-src 'none'）・機内モード動作・月額サブスクなし。";
+        if (typeof dlg.showModal === "function") dlg.showModal();
+      }
+
+      document.querySelectorAll(".btn-pro-lock").forEach((b) => {
+        b.addEventListener("click", () => openDlg(b.getAttribute("data-pro-feature") || "overview"));
+      });
+      if ($("btnCloseProX")) $("btnCloseProX").addEventListener("click", () => dlg.close("close"));
+      if ($("btnCloseProDlg")) $("btnCloseProDlg").addEventListener("click", () => { if (dlg.open) dlg.close("close"); });
+      dlg.addEventListener("close", () => { dlg.returnValue = ""; });
+
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressed = false;
+        dlg.addEventListener("pointerdown", (e) => { pressed = outside(e); });
+        dlg.addEventListener("pointerup", (e) => { if (pressed && outside(e)) dlg.close("backdrop"); });
+      }
+    }
+    if ($("btnDismissProBar")) {
+      $("btnDismissProBar").addEventListener("click", () => {
+        proBarDismissed = true;
+        if ($("postRunProBar")) $("postRunProBar").hidden = true;
+      });
+    }
+  }
+
+  renderMappingTable();
+  renderAuditTable();
+
+})();
+</script>
+</body>
+</html>
